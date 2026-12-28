@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from quantum_trade.data import validate_ohlcv
+from quantum_trade.ict import build_ict_features
 from quantum_trade.stochastic import beta_binomial_posterior, markov_transition_matrix, monte_carlo_r_multiples
 from quantum_trade.quantum_walk import quantum_stochastic_walk
 
@@ -62,3 +63,17 @@ def test_quantum_stochastic_walk_returns_distribution():
 def test_quantum_walk_rejects_non_stochastic_matrix():
     with pytest.raises(ValueError, match="row-stochastic"):
         quantum_stochastic_walk(np.array([[1.0, 1.0], [0.0, 1.0]]))
+
+
+def test_ict_features_are_prefix_causal():
+    full = sample_frame(80)
+    prefix = full.iloc[:55].copy()
+    full_features = build_ict_features(full)
+    prefix_features = build_ict_features(prefix)
+    pd.testing.assert_frame_equal(full_features.iloc[:55], prefix_features)
+
+
+def test_ohlcv_requires_explicit_timestamps():
+    data = sample_frame().drop(columns=["timestamp"])
+    with pytest.raises(ValueError, match="timestamp column"):
+        validate_ohlcv(data)
