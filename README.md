@@ -31,7 +31,7 @@ After installing the project dependencies, run from the repository root:
 
 ```powershell
 python -m pip install -e ".[dev]"
-.\\scripts\\Invoke-QuantumProbe.ps1
+.\scripts\Invoke-QuantumProbe.ps1
 ```
 
 This executes the actual Qiskit circuit with a deterministic feature vector and prints the circuit, readout probabilities and threshold decision. The default vector is synthetic and is only a circuit smoke test; it is not evidence of market predictability or profitability. You can supply three feature angles and six variational parameters with `-Features` and `-Theta`.
