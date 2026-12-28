@@ -14,6 +14,8 @@ def validate_ohlcv(frame: pd.DataFrame) -> pd.DataFrame:
     data = frame.copy()
     if "timestamp" in data.columns:
         data = data.set_index("timestamp")
+    elif not isinstance(data.index, pd.DatetimeIndex):
+        raise ValueError("Provide a timestamp column or a DatetimeIndex")
     data.columns = [str(c).lower() for c in data.columns]
     missing = [c for c in REQUIRED if c not in data.columns]
     if missing:
