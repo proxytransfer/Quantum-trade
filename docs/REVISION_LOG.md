@@ -66,3 +66,31 @@ python -m quantum_trade.mt5_quantum --symbol "YOUR_NQ_SYMBOL"
 ```
 
 Use `--live` only after confirming the broker symbol, contract specifications, account, and signal-only behavior.
+
+
+## REV 0.3 — PowerShell quantum-circuit probe
+
+### Preserved
+- REV 0.1 and REV 0.2 modules and interfaces remain intact.
+- The Qiskit VQC remains the calculation engine; no MT5 dependency is required for this probe.
+
+### Added
+- `scripts/Invoke-QuantumProbe.ps1`: PowerShell entry point that invokes the existing Qiskit VQC with deterministic input, prints the circuit, qubit/depth metadata, readout probabilities, probability normalization and threshold classification.
+- README instructions for running the circuit probe without a broker or MT5 terminal.
+
+### Altered
+- README now separates the no-broker quantum calculation test from the optional MT5 connector workflow.
+
+### Removed
+- Nothing.
+
+### Verification status
+- The PowerShell entry point was committed to GitHub.
+- A matching three-qubit statevector calculation was independently evaluated in this assistant's numerical environment for the default test vector: P(up)=0.12618638, P(down)=0.87381362, total probability=1.00000000. This validates the numerical example for the specified circuit operations, but it is not an execution of Qiskit or PowerShell.
+- Qiskit and PowerShell are not installed in this execution environment; therefore the committed `.ps1` script itself has not been executed here. Run it locally to validate the installed Qiskit runtime.
+- Synthetic inputs only: no NQ market data, backtest, predictive edge, or profitability result is claimed.
+
+### Run
+```powershell
+.\\scripts\\Invoke-QuantumProbe.ps1
+```
