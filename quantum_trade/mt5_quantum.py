@@ -80,6 +80,13 @@ def _submit_trade(mt5, symbol: str, side: str, atr: float, risk_fraction: float,
     stop = entry - distance if buy else entry + distance
     target = entry + reward_risk * distance if buy else entry - reward_risk * distance
     volume = _volume_for_risk(mt5, symbol, entry, stop, risk_fraction)
+    # SYMBOL_FILLING_* flags and ORDER_FILLING_* enum values are different.
+    if info.filling_mode & 2:
+        filling = mt5.ORDER_FILLING_IOC
+    elif info.filling_mode & 1:
+        filling = mt5.ORDER_FILLING_FOK
+    else:
+        filling = mt5.ORDER_FILLING_RETURN
     request = {
         "action": mt5.TRADE_ACTION_DEAL,
         "symbol": symbol,
@@ -92,7 +99,7 @@ def _submit_trade(mt5, symbol: str, side: str, atr: float, risk_fraction: float,
         "magic": magic,
         "comment": "QuantumM5-VQC",
         "type_time": mt5.ORDER_TIME_GTC,
-        "type_filling": info.filling_mode,
+        "type_filling": filling,
     }
     check = mt5.order_check(request)
     if check is None or check.retcode != 0:
