@@ -29,3 +29,40 @@
 - Branch: main
 - Initial repository bootstrap commit: 21bd5f0ac4d85a06c934fa96aadb031be32176d8
 - Latest code/documentation changes are recorded in the main branch history.
+
+
+## REV 0.2 — Qiskit quantum classifier and MT5 trade connector
+
+### Preserved
+- All REV 0.1 research modules and their interfaces remain in place.
+- Existing ICT feature extraction, stochastic baselines and density-matrix quantum-inspired walk were not removed or replaced.
+
+### Added
+- Qiskit dependency and a three-qubit variational quantum classifier (VQC).
+- Angle encoding of short momentum, medium momentum and relative volatility.
+- Entangling circuit, trainable rotation gates and statevector probability readout.
+- COBYLA parameter training using next-closed-candle direction labels and chronological holdout metrics.
+- MetaTrader 5 Python connector for closed M5 candle ingestion, model training/loading, signal generation, risk-based volume calculation, stop/target construction, order pre-check and optional order submission.
+- Signal-only mode is the default; live order submission requires the explicit `--live` flag.
+- Tests for circuit construction, probability bounds and causal training labels.
+
+### Altered
+- Project dependencies now include Qiskit; MetaTrader5 is an optional Windows-only extra.
+- README now documents the Qiskit VQC and MT5 runner.
+
+### Removed
+- Nothing.
+
+### Verification status
+- Source files and commit history were written to GitHub.
+- GitHub Actions was triggered but the hosted job again failed without exposing any steps or logs. No remote CI pass is claimed.
+- The current execution environment does not have Qiskit or a connected MetaTrader 5 terminal, so the quantum circuit has not yet been executed here and no broker order has been submitted.
+- The model is a Qiskit circuit simulated with a classical statevector. It is not physical quantum hardware and no quantum advantage or trading profitability is claimed.
+
+### Run command
+```powershell
+python -m pip install -e ".[mt5,dev]"
+python -m quantum_trade.mt5_quantum --symbol "YOUR_NQ_SYMBOL"
+```
+
+Use `--live` only after confirming the broker symbol, contract specifications, account, and signal-only behavior.
