@@ -92,5 +92,5 @@ Use `--live` only after confirming the broker symbol, contract specifications, a
 
 ### Run
 ```powershell
-.\\scripts\\Invoke-QuantumProbe.ps1
+.\scripts\Invoke-QuantumProbe.ps1
 ```
