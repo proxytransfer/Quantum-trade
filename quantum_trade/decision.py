@@ -13,7 +13,6 @@ def evaluate_latest_setup(features, long_posterior: BetaPosterior,
         raise ValueError("ICT features are empty")
     if min_observations < 1 or not 0.5 < probability_threshold < 1:
         raise ValueError("Invalid decision thresholds")
-    row = features.iloc[-1]
     recent = features.tail(3)
     long_checks = {
         "sell_side_liquidity_sweep_recent": bool(recent["sell_side_sweep"].fillna(False).any()),
