@@ -23,18 +23,21 @@ def build_ict_features(candles: pd.DataFrame, swing_left: int = 3, swing_right: 
     out["body_fraction"] = (body / candle_range).fillna(0.0)
     out["range"] = candle_range.fillna(0.0)
 
-    # A pivot is exposed only on the bar where its right-side confirmation is complete.
     pivot_high = pd.Series(False, index=x.index)
     pivot_low = pd.Series(False, index=x.index)
+    confirmed_high_level = pd.Series(np.nan, index=x.index, dtype=float)
+    confirmed_low_level = pd.Series(np.nan, index=x.index, dtype=float)
     for confirm in range(swing_left + swing_right, len(x)):
         pivot = confirm - swing_right
-        left_h = high.iloc[pivot - swing_left:pivot]
-        right_h = high.iloc[pivot + 1:confirm + 1]
-        left_l = low.iloc[pivot - swing_left:pivot]
-        right_l = low.iloc[pivot + 1:confirm + 1]
-        if len(left_h) == swing_left and len(right_h) == swing_right:
-            pivot_high.iloc[confirm] = high.iloc[pivot] > max(left_h.max(), right_h.max())
-            pivot_low.iloc[confirm] = low.iloc[pivot] < min(left_l.min(), right_l.min())
+        left_h, right_h = high.iloc[pivot - swing_left:pivot], high.iloc[pivot + 1:confirm + 1]
+        left_l, right_l = low.iloc[pivot - swing_left:pivot], low.iloc[pivot + 1:confirm + 1]
+        is_high = high.iloc[pivot] > max(left_h.max(), right_h.max())
+        is_low = low.iloc[pivot] < min(left_l.min(), right_l.min())
+        pivot_high.iloc[confirm], pivot_low.iloc[confirm] = is_high, is_low
+        if is_high:
+            confirmed_high_level.iloc[confirm] = high.iloc[pivot]
+        if is_low:
+            confirmed_low_level.iloc[confirm] = low.iloc[pivot]
     out["swing_high_confirmed"] = pivot_high
     out["swing_low_confirmed"] = pivot_low
 
@@ -58,8 +61,8 @@ def build_ict_features(candles: pd.DataFrame, swing_left: int = 3, swing_right: 
     out["bullish_displacement"] = displacement & (x.close > x.open) & (out.body_fraction >= 0.6)
     out["bearish_displacement"] = displacement & (x.close < x.open) & (out.body_fraction >= 0.6)
 
-    last_pivot_high = high.where(pivot_high).ffill().shift(1)
-    last_pivot_low = low.where(pivot_low).ffill().shift(1)
+    last_pivot_high = confirmed_high_level.ffill().shift(1)
+    last_pivot_low = confirmed_low_level.ffill().shift(1)
     out["bullish_mss"] = (x.close > last_pivot_high) & out["bullish_displacement"]
     out["bearish_mss"] = (x.close < last_pivot_low) & out["bearish_displacement"]
     return out
